@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Series Catalog - Watch on Dailymotion</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d0d0d;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 24px 40px;
+            border-bottom: 2px solid #0f3460;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: #e94560;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: #8892b0;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 24px;
+            color: #ccd6f6;
+            border-left: 4px solid #e94560;
+            padding-left: 12px;
+        }
+
+        .series-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .series-card {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid #233554;
+        }
+
+        .series-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(233, 69, 96, 0.15);
+            border-color: #e94560;
+        }
+
+        .card-poster {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-poster .play-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(233, 69, 96, 0.85);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .series-card:hover .play-icon {
+            transform: scale(1.15);
+        }
+
+        .play-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+            margin-left: 3px;
+        }
+
+        .card-poster .series-initial {
+            position: absolute;
+            font-size: 80px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.04);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .card-body {
+            padding: 16px 20px;
+        }
+
+        .card-body h3 {
+            font-size: 17px;
+            color: #ccd6f6;
+            margin-bottom: 6px;
+        }
+
+        .card-body .tag {
+            display: inline-block;
+            background: #233554;
+            color: #8892b0;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-right: 6px;
+            margin-top: 4px;
+        }
+
+        .card-body .tag.dm {
+            background: rgba(233, 69, 96, 0.15);
+            color: #e94560;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #495670;
+            font-size: 13px;
+            border-top: 1px solid #1a1a2e;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 16px 20px; flex-direction: column; gap: 8px; }
+            header h1 { font-size: 22px; }
+            .series-grid { grid-template-columns: 1fr; }
+            .container { padding: 20px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Series Catalog</h1>
+            <p>Browse and watch full episodes on Dailymotion</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">All Series</h2>
+        <div class="series-grid" id="seriesGrid"></div>
+    </div>
+
+    <footer>
+        <p>Videos sourced from Dailymotion. All content belongs to their respective owners.</p>
+    </footer>
+
+    <script>
+        const seriesList = [
+            { title: "Euphoria", query: "euphoria full episode", genre: "Drama" },
+            { title: "The Boys", query: "the boys full episode", genre: "Action" },
+            { title: "XO, Kitty", query: "xo kitty full episode", genre: "Romance" },
+            { title: "Your Friends & Neighbors", query: "your friends and neighbors series episode", genre: "Drama" },
+            { title: "Stranger Things: Tales from '85", query: "stranger things tales from 85 episode", genre: "Sci-Fi" },
+            { title: "Big Mistakes", query: "big mistakes series episode", genre: "Comedy" },
+            { title: "Margo's Got Money Troubles", query: "margos got money troubles episode", genre: "Comedy" },
+            { title: "The Pitt", query: "the pitt series episode", genre: "Drama" },
+            { title: "Paradise", query: "paradise series episode 2025", genre: "Thriller" },
+            { title: "A Woman of Substance", query: "a woman of substance episode", genre: "Drama" },
+            { title: "Gone", query: "gone series full episode", genre: "Thriller" },
+            { title: "The Audacity", query: "the audacity series episode", genre: "Comedy" },
+            { title: "Love on the Spectrum", query: "love on the spectrum episode", genre: "Reality" },
+            { title: "Malcolm in the Middle: Life's Still Unfair", query: "malcolm in the middle lifes still unfair episode", genre: "Comedy" },
+            { title: "From", query: "from series full episode", genre: "Horror" },
+            { title: "Hacks", query: "hacks series full episode", genre: "Comedy" },
+            { title: "Man on Fire", query: "man on fire series episode", genre: "Action" },
+            { title: "The White Lotus", query: "the white lotus full episode", genre: "Drama" },
+            { title: "Dark Winds", query: "dark winds full episode", genre: "Thriller" },
+            { title: "Invincible", query: "invincible series full episode", genre: "Animation" }
+        ];
+
+        const grid = document.getElementById("seriesGrid");
+
+        seriesList.forEach(function(series) {
+            var card = document.createElement("a");
+            card.className = "series-card";
+            card.href = "series.html?title=" + encodeURIComponent(series.title) + "&q=" + encodeURIComponent(series.query);
+
+            card.innerHTML =
+                '<div class="card-poster">' +
+                    '<span class="series-initial">' + series.title.charAt(0) + '</span>' +
+                    '<div class="play-icon">' +
+                        '<svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="card-body">' +
+                    '<h3>' + series.title + '</h3>' +
+                    '<span class="tag">' + series.genre + '</span>' +
+                    '<span class="tag dm">Dailymotion</span>' +
+                '</div>';
+
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>

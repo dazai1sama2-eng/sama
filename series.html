@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Series...</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0d0d0d;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 20px 40px;
+            border-bottom: 2px solid #0f3460;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            color: #e94560;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 1px solid #e94560;
+            border-radius: 6px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: #ccd6f6;
+        }
+
+        .player-section {
+            max-width: 960px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .player-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #233554;
+        }
+
+        .player-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .player-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #495670;
+            font-size: 18px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .player-placeholder svg {
+            width: 48px;
+            height: 48px;
+            fill: #495670;
+        }
+
+        .now-playing {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: #1a1a2e;
+            border-radius: 8px;
+            border: 1px solid #233554;
+            font-size: 14px;
+            color: #8892b0;
+            display: none;
+        }
+
+        .now-playing strong {
+            color: #ccd6f6;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .search-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-info h2 {
+            font-size: 18px;
+            color: #ccd6f6;
+            border-left: 4px solid #e94560;
+            padding-left: 12px;
+        }
+
+        .result-count {
+            color: #495670;
+            font-size: 13px;
+        }
+
+        .season-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .season-btn {
+            padding: 6px 16px;
+            background: #1a1a2e;
+            border: 1px solid #233554;
+            color: #8892b0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .season-btn:hover, .season-btn.active {
+            background: rgba(233, 69, 96, 0.15);
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        .episodes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .episode-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 18px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            border: 1px solid #233554;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .episode-item:hover {
+            border-color: #e94560;
+            background: #1f1f3a;
+        }
+
+        .episode-item.active {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.08);
+        }
+
+        .ep-thumb {
+            width: 140px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #233554;
+            flex-shrink: 0;
+        }
+
+        .ep-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ep-info h4 {
+            font-size: 15px;
+            color: #ccd6f6;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ep-info p {
+            font-size: 12px;
+            color: #495670;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ep-duration {
+            color: #8892b0;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .ep-play-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(233, 69, 96, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ep-play-icon svg {
+            width: 14px;
+            height: 14px;
+            fill: #e94560;
+            margin-left: 2px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #495670;
+        }
+
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #233554;
+            border-top-color: #e94560;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            text-align: center;
+            padding: 40px;
+            color: #e94560;
+            background: rgba(233, 69, 96, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(233, 69, 96, 0.2);
+        }
+
+        .load-more-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 30px;
+            background: transparent;
+            border: 1px solid #e94560;
+            color: #e94560;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .load-more-btn:hover {
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .embed-code-section {
+            max-width: 960px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .embed-toggle {
+            background: transparent;
+            border: 1px solid #233554;
+            color: #8892b0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .embed-toggle:hover {
+            border-color: #e94560;
+            color: #e94560;
+        }
+
+        .embed-code-box {
+            display: none;
+            margin-top: 12px;
+            background: #1a1a2e;
+            border: 1px solid #233554;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .embed-code-box textarea {
+            width: 100%;
+            height: 80px;
+            background: #0d0d0d;
+            border: 1px solid #233554;
+            color: #8892b0;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .copy-btn {
+            margin-top: 8px;
+            padding: 6px 14px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .copy-btn:hover {
+            background: #d63851;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #495670;
+            font-size: 13px;
+            border-top: 1px solid #1a1a2e;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 14px 16px; flex-direction: column; align-items: flex-start; }
+            .ep-thumb { width: 100px; height: 58px; }
+            .episode-item { padding: 10px 12px; gap: 10px; }
+            .ep-info h4 { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="back-btn">Back to Catalog</a>
+        <h1 id="seriesTitle">Loading...</h1>
+    </header>
+
+    <div class="player-section">
+        <div class="player-wrapper" id="playerWrapper">
+            <div class="player-placeholder" id="placeholder">
+                <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+                <span>Select an episode to start watching</span>
+            </div>
+        </div>
+        <div class="now-playing" id="nowPlaying">
+            Now playing: <strong id="nowPlayingTitle"></strong>
+        </div>
+    </div>
+
+    <div class="embed-code-section" id="embedSection" style="display:none;">
+        <button class="embed-toggle" onclick="toggleEmbed()">Show Embed Code</button>
+        <div class="embed-code-box" id="embedBox">
+            <textarea id="embedCode" readonly></textarea>
+            <button class="copy-btn" onclick="copyEmbed()">Copy Embed Code</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="search-info">
+            <h2>Episodes</h2>
+            <span class="result-count" id="resultCount"></span>
+        </div>
+
+        <div class="season-filter" id="seasonFilter"></div>
+
+        <div id="episodesContainer">
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Searching Dailymotion for episodes...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Videos sourced from Dailymotion. All content belongs to their respective owners.</p>
+    </footer>
+
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var seriesTitle = params.get("title") || "Unknown Series";
+        var searchQuery = params.get("q") || seriesTitle;
+
+        document.getElementById("seriesTitle").textContent = seriesTitle;
+        document.title = seriesTitle + " - Watch on Dailymotion";
+
+        var allVideos = [];
+        var currentPage = 1;
+        var hasMore = true;
+        var currentVideoId = null;
+
+        function formatDuration(seconds) {
+            if (!seconds) return "";
+            var m = Math.floor(seconds / 60);
+            var s = seconds % 60;
+            return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+
+        function playVideo(videoId, title) {
+            currentVideoId = videoId;
+            var wrapper = document.getElementById("playerWrapper");
+            var placeholder = document.getElementById("placeholder");
+            if (placeholder) placeholder.remove();
+
+            var existingIframe = wrapper.querySelector("iframe");
+            if (existingIframe) existingIframe.remove();
+
+            var iframe = document.createElement("iframe");
+            iframe.src = "https://www.dailymotion.com/embed/video/" + videoId + "?autoplay=1";
+            iframe.setAttribute("allowfullscreen", "true");
+            iframe.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
+            wrapper.appendChild(iframe);
+
+            var nowPlaying = document.getElementById("nowPlaying");
+            document.getElementById("nowPlayingTitle").textContent = title;
+            nowPlaying.style.display = "block";
+
+            // Show embed section
+            var embedSection = document.getElementById("embedSection");
+            embedSection.style.display = "block";
+            var embedCode = '<iframe src="https://www.dailymotion.com/embed/video/' + videoId + '" width="640" height="360" frameborder="0" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe>';
+            document.getElementById("embedCode").value = embedCode;
+
+            // Mark active episode
+            var items = document.querySelectorAll(".episode-item");
+            items.forEach(function(item) {
+                item.classList.toggle("active", item.dataset.videoId === videoId);
+            });
+
+            // Scroll to player
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function toggleEmbed() {
+            var box = document.getElementById("embedBox");
+            box.style.display = box.style.display === "none" ? "block" : "none";
+        }
+
+        function copyEmbed() {
+            var textarea = document.getElementById("embedCode");
+            textarea.select();
+            document.execCommand("copy");
+            var btn = document.querySelector(".copy-btn");
+            btn.textContent = "Copied!";
+            setTimeout(function() { btn.textContent = "Copy Embed Code"; }, 2000);
+        }
+
+        function renderEpisodes(videos) {
+            var container = document.getElementById("episodesContainer");
+            var loading = document.getElementById("loadingIndicator");
+            if (loading) loading.remove();
+
+            if (videos.length === 0 && allVideos.length === 0) {
+                container.innerHTML = '<div class="error-msg">No episodes found for "' + seriesTitle + '" on Dailymotion. Try a different search.</div>';
+                return;
+            }
+
+            // Remove existing load more button
+            var existingBtn = document.querySelector(".load-more-btn");
+            if (existingBtn) existingBtn.remove();
+
+            var list = container.querySelector(".episodes-list");
+            if (!list) {
+                list = document.createElement("div");
+                list.className = "episodes-list";
+                container.appendChild(list);
+            }
+
+            videos.forEach(function(video) {
+                var item = document.createElement("div");
+                item.className = "episode-item";
+                item.dataset.videoId = video.id;
+                item.onclick = function() { playVideo(video.id, video.title); };
+
+                var thumbUrl = video.thumbnail_240_url || video.thumbnail_url || "";
+
+                item.innerHTML =
+                    '<img class="ep-thumb" src="' + thumbUrl + '" alt="" loading="lazy">' +
+                    '<div class="ep-info">' +
+                        '<h4>' + video.title + '</h4>' +
+                        '<p>' + (video.owner_screenname || "Dailymotion") + '</p>' +
+                    '</div>' +
+                    '<span class="ep-duration">' + formatDuration(video.duration) + '</span>' +
+                    '<div class="ep-play-icon">' +
+                        '<svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>' +
+                    '</div>';
+
+                list.appendChild(item);
+            });
+
+            document.getElementById("resultCount").textContent = allVideos.length + " videos found";
+
+            if (hasMore) {
+                var loadBtn = document.createElement("button");
+                loadBtn.className = "load-more-btn";
+                loadBtn.textContent = "Load More Episodes";
+                loadBtn.onclick = function() { fetchEpisodes(); };
+                container.appendChild(loadBtn);
+            }
+        }
+
+        function buildSeasonFilters() {
+            var filter = document.getElementById("seasonFilter");
+            filter.innerHTML = "";
+
+            var allBtn = document.createElement("button");
+            allBtn.className = "season-btn active";
+            allBtn.textContent = "All";
+            allBtn.onclick = function() {
+                setActiveFilter(this);
+                filterBySeason(null);
+            };
+            filter.appendChild(allBtn);
+
+            // Try to detect season numbers from titles
+            var seasons = {};
+            allVideos.forEach(function(v) {
+                var match = v.title.match(/[Ss](?:eason)?\s*(\d+)/);
+                if (match) {
+                    seasons[match[1]] = true;
+                }
+            });
+
+            var seasonNums = Object.keys(seasons).sort(function(a, b) { return parseInt(a) - parseInt(b); });
+            seasonNums.forEach(function(num) {
+                var btn = document.createElement("button");
+                btn.className = "season-btn";
+                btn.textContent = "Season " + num;
+                btn.onclick = function() {
+                    setActiveFilter(this);
+                    filterBySeason(num);
+                };
+                filter.appendChild(btn);
+            });
+        }
+
+        function setActiveFilter(btn) {
+            document.querySelectorAll(".season-btn").forEach(function(b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+        }
+
+        function filterBySeason(seasonNum) {
+            var container = document.getElementById("episodesContainer");
+            var list = container.querySelector(".episodes-list");
+            if (!list) return;
+
+            var items = list.querySelectorAll(".episode-item");
+            var visibleCount = 0;
+            items.forEach(function(item) {
+                if (!seasonNum) {
+                    item.style.display = "";
+                    visibleCount++;
+                } else {
+                    var title = item.querySelector("h4").textContent;
+                    var match = title.match(/[Ss](?:eason)?\s*(\d+)/);
+                    if (match && match[1] === seasonNum) {
+                        item.style.display = "";
+                        visibleCount++;
+                    } else {
+                        item.style.display = "none";
+                    }
+                }
+            });
+            document.getElementById("resultCount").textContent = visibleCount + " videos shown";
+        }
+
+        function fetchEpisodes() {
+            var url = "https://api.dailymotion.com/videos?search=" +
+                encodeURIComponent(searchQuery) +
+                "&fields=id,title,thumbnail_240_url,thumbnail_url,duration,owner_screenname" +
+                "&limit=30&sort=relevance&page=" + currentPage +
+                "&longer_than=3";
+
+            fetch(url)
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data.list && data.list.length > 0) {
+                        allVideos = allVideos.concat(data.list);
+                        renderEpisodes(data.list);
+                        buildSeasonFilters();
+                        currentPage++;
+                        hasMore = data.has_more || false;
+                    } else {
+                        hasMore = false;
+                        renderEpisodes([]);
+                    }
+                })
+                .catch(function(err) {
+                    console.error("Fetch error:", err);
+                    var container = document.getElementById("episodesContainer");
+                    var loading = document.getElementById("loadingIndicator");
+                    if (loading) loading.remove();
+                    container.innerHTML = '<div class="error-msg">Failed to load episodes. Please try again later.</div>';
+                });
+        }
+
+        // Start loading
+        fetchEpisodes();
+    </script>
+</body>
+</html>
